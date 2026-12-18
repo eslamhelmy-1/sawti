@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>إسلام حلمي — استوديو التعليق الصوتي</title>
+<meta name="description" content="استوديو صوتي عربي: حوّل النص لكلام بصوت تختاره، واضبط السرعة والنبرة، وفرّغ أي مقطع. بمفتاحك الخاص على جهازك." />
+<meta name="theme-color" content="#F6F2EA" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="stylesheet" href="fonts.css" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="monogram" aria-hidden="true"><span>إ</span><span>ح</span></div>
+    <div class="titles">
+      <p class="eyebrow">VOICE STUDIO</p>
+      <h1>إسلام حلمي</h1>
+      <p class="sub">استوديو التعليق الصوتي بالعربي</p>
+    </div>
+    <button id="installBtn" class="ghost" hidden>تثبيت</button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= TTS ================= -->
+  <section id="view-tts" class="view active">
+    <div id="keyBanner" class="banner" hidden>
+      <span>محتاج مفتاح Gemini الأول.</span>
+      <button class="link" data-goto="settings">افتح الإعدادات</button>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">01</span>
+        <h2>النص</h2>
+        <span id="charCount" class="count">0 حرف</span>
+      </div>
+      <textarea id="ttsText" dir="rtl" spellcheck="false"
+        placeholder="اكتب أو الصق النص هنا… مثال: أهلاً بيكم في حلقة جديدة، النهاردة حكايتنا عن…"></textarea>
+      <div class="panel-foot">
+        <span id="chunkInfo" class="muted small"></span>
+        <button id="clearText" class="link">مسح</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">02</span>
+        <h2>الصوت والأداء</h2>
+      </div>
+      <button id="voiceBtn" class="voice-pick" type="button">
+        <span class="vp-main">
+          <span class="vp-label">الصوت</span>
+          <span id="voiceName" class="vp-title">Kore</span>
+          <span id="voiceTrait" class="vp-sub">حازم</span>
+        </span>
+        <span class="vp-chev" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
+
+      <div class="field">
+        <label class="flabel">الأسلوب</label>
+        <div id="styleChips" class="chips"></div>
+      </div>
+      <div class="field">
+        <label class="flabel">اللهجة</label>
+        <div id="dialectChips" class="chips"></div>
+        <p class="hint">اللهجة تلميح للنموذج. أدق نتيجة لما النص نفسه يكون مكتوب باللهجة.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">03</span>
+        <h2>السرعة والنبرة</h2>
+        <span id="procSummary" class="count" dir="ltr">×1.00</span>
+      </div>
+      <div class="slider-row">
+        <label for="speed">السرعة</label>
+        <input id="speed" type="range" min="0.6" max="1.6" step="0.05" value="1" />
+        <output id="speedVal">×1.00</output>
+      </div>
+      <div class="slider-row">
+        <label for="pitch">النبرة</label>
+        <input id="pitch" type="range" min="-6" max="6" step="1" value="0" />
+        <output id="pitchVal">0</output>
+      </div>
+      <p class="hint">السرعة والنبرة بيتظبطوا في التطبيق نفسه بعد التوليد، فبيشتغلوا مع أي صوت ومع أي موديل.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">04</span>
+        <h2>الملف والموديل</h2>
+      </div>
+      <div class="grid2">
+        <label class="flabel" for="format">الصيغة
+          <select id="format">
+            <option value="mp3">MP3</option>
+            <option value="wav">WAV</option>
+          </select>
+        </label>
+        <label class="flabel" for="quality">جودة MP3
+          <select id="quality">
+            <option value="96">96 kbps</option>
+            <option value="128" selected>128 kbps</option>
+            <option value="160">160 kbps (الأعلى)</option>
+          </select>
+        </label>
+      </div>
+      <div class="field">
+        <label class="flabel">الموديل</label>
+        <div class="seg" id="ttsModelSeg">
+          <button type="button" data-model="flash" class="on">Flash<span class="seg-sub">جودة أعلى</span></button>
+          <button type="button" data-model="lite">Flash-Lite<span class="seg-sub">أسرع</span></button>
+        </div>
+      </div>
+      <p class="hint">صوت الموديل أصله 24 كيلوهرتز أحادي، فأعلى جودة MP3 عملية هي 160 kbps؛ الأرقام الأعلى مش هتزوّد تفاصيل مش موجودة.</p>
+    </section>
+
+    <button id="genBtn" class="cta" type="button">
+      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3v9m0 0a3.5 3.5 0 0 0 3.5-3.5M12 12a3.5 3.5 0 0 1-3.5-3.5M12 15v3m-4 3h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>ولّد الصوت</span>
+    </button>
+
+    <div id="ttsStatus" class="status" hidden>
+      <div class="bar"><i id="ttsBar"></i></div>
+      <p id="ttsStatusTxt" class="muted small"></p>
+    </div>
+
+    <section id="ttsResult" class="panel result" hidden>
+      <div class="panel-head">
+        <span class="step">✓</span>
+        <h2>الملف الجاهز</h2>
+        <span id="resultMeta" class="count" dir="ltr"></span>
+      </div>
+      <canvas id="waveform" class="wave" width="640" height="96" aria-hidden="true"></canvas>
+      <audio id="player" controls preload="metadata"></audio>
+      <div class="row gap">
+        <a id="downloadBtn" class="btn-soft strong" download>نزّل الملف</a>
+        <button id="regenBtn" class="btn-soft" type="button">ولّد تاني</button>
+      </div>
+    </section>
+
+    <div id="recentWrap" hidden>
+      <p class="flabel mt">آخر المقاطع (في الجلسة دي)</p>
+      <div id="recent" class="recent"></div>
+    </div>
+  </section>
+
+  <!-- ================= ASR ================= -->
+  <section id="view-asr" class="view">
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">01</span>
+        <h2>المقطع الصوتي</h2>
+      </div>
+      <label id="drop" class="drop" for="audioFile">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4l4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="dropTxt">اختار مقطع من التليفون أو اسحبه هنا</span>
+        <span class="muted small">MP3 · WAV · M4A · OGG — لحد 14 ميجا</span>
+        <span class="muted small">والأحسن مقطع قصير (لحد ~10 دقايق)</span>
+      </label>
+      <input id="audioFile" type="file" accept="audio/*" hidden />
+      <div id="fileInfo" class="fileinfo" hidden>
+        <div>
+          <div id="fileName" class="vp-title"></div>
+          <div id="fileMeta" class="muted small"></div>
+        </div>
+        <button id="clearFile" class="link" type="button">شيل</button>
+      </div>
+      <div class="field">
+        <label class="flabel">الموديل</label>
+        <div class="seg" id="asrModelSeg">
+          <button type="button" data-model="flash" class="on">Flash<span class="seg-sub">أدق</span></button>
+          <button type="button" data-model="lite">Flash-Lite<span class="seg-sub">أرخص</span></button>
+        </div>
+      </div>
+    </section>
+
+    <button id="asrBtn" class="cta" type="button" disabled><span>فرّغ وحلّل</span></button>
+
+    <div id="asrStatus" class="status" hidden>
+      <div class="bar"><i id="asrBar"></i></div>
+      <p id="asrStatusTxt" class="muted small"></p>
+    </div>
+
+    <div id="asrResult" hidden>
+      <section class="panel">
+        <div class="panel-head">
+          <span class="step">02</span>
+          <h2>النص</h2>
+          <button id="copyTranscript" class="link" type="button">انسخ</button>
+        </div>
+        <div id="transcript" class="transcript" dir="auto"></div>
+        <a id="downloadTxt" class="btn-soft full" download>نزّل النص</a>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <span class="step">03</span>
+          <h2>تحليل تقريبي</h2>
+        </div>
+        <div id="analysis" class="analysis"></div>
+        <p class="hint">اللهجة والنبرة تقدير من الموديل، مش قياس.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="view-settings" class="view">
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">01</span>
+        <h2>مفتاح Gemini</h2>
+      </div>
+      <div class="keyrow">
+        <input id="keyInput" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="AIza…" />
+        <button id="eyeBtn" class="icon-btn" type="button" aria-label="إظهار المفتاح">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+      </div>
+      <div class="row gap mt">
+        <button id="saveKey" class="btn-soft strong" type="button">حفظ</button>
+        <button id="testKey" class="btn-soft" type="button">اختبر المفتاح</button>
+        <button id="delKey" class="btn-soft danger" type="button">امسح</button>
+      </div>
+      <p id="keyState" class="muted small mt"></p>
+      <p class="hint">المفتاح بيتخزن في المتصفح على تليفونك بس، ومش بيتبعت لأي مكان غير Google.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">02</span>
+        <h2>الافتراضيات</h2>
+      </div>
+      <label class="flabel">الموديل الافتراضي
+        <div class="seg" id="defModelSeg">
+          <button type="button" data-model="flash" class="on">Flash</button>
+          <button type="button" data-model="lite">Flash-Lite</button>
+        </div>
+      </label>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">03</span>
+        <h2>حدود لازم تعرفها</h2>
+      </div>
+      <ul class="facts">
+        <li>الاستنساخ (نسخ صوت حد من مقطع) مش متاح على المفتاح المجاني — Google بتطلب حساب مدفوع للتشغيل ده.</li>
+        <li>الصوت اللي بيتولد فيه علامة مائية غير مسموعة من Google (SynthID).</li>
+        <li>الخطة المجانية ليها حدود استخدام يومية. لو وصلت للحد، استنى شوية أو جرّب تاني بكرة.</li>
+        <li>النص الطويل بيتقسم أجزاء وبيتجمع في ملف واحد، عشان موديل الصوت ليه حد أقصى للطلب الواحد.</li>
+        <li>السرعة والنبرة بيتحسبوا على الجهاز، فجودة الصوت ممكن تنزل شوية لو حرّكتهم بعيد.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">04</span>
+        <h2>عن التطبيق</h2>
+      </div>
+      <p class="muted small">إسلام حلمي — استوديو التعليق الصوتي · نسخة 1.0</p>
+      <p class="muted small">بيعمل بموديلات Gemini من Google. مفيش سيرفر بيعدّي عليه صوتك أو مفتاحك.</p>
+    </section>
+  </section>
+
+  <!-- ================= GUIDE ================= -->
+  <section id="view-guide" class="view">
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">01</span>
+        <h2>مفتاح Gemini المجاني</h2>
+      </div>
+      <ol class="steps">
+        <li>افتح من متصفح التليفون: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
+        <li>سجّل دخول بحساب Google بتاعك.</li>
+        <li>اضغط <b>Create API key</b>، ولو طلب مشروع اختار <b>Create project</b> واكتب أي اسم.</li>
+        <li>هيظهر مفتاح بيبدأ بـ <b>AIza</b> — اضغط نسخ.</li>
+        <li>ارجع هنا → <b>الإعدادات</b> → الصق المفتاح → <b>حفظ</b> → <b>اختبر المفتاح</b>.</li>
+      </ol>
+      <p class="hint">مش محتاج كارت بنكي. لو ظهر "API key not valid"، امسحه واعمل واحد جديد.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">02</span>
+        <h2>تثبيت التطبيق</h2>
+      </div>
+      <ol class="steps">
+        <li>افتح رابط التطبيق في Chrome.</li>
+        <li>اضغط النقط الثلاثة فوق يمين.</li>
+        <li>اختار <b>إضافة إلى الشاشة الرئيسية</b>.</li>
+        <li>هتلاقي أيقونة التطبيق مع تطبيقاتك، وهتفتح من غير شريط المتصفح.</li>
+      </ol>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">03</span>
+        <h2>نصايح للتعليق</h2>
+      </div>
+      <ul class="facts">
+        <li>اكتب زي ما بتتكلم: علامات الترقيم بتعمل وقفات طبيعية.</li>
+        <li>وقفة؟ حط <code>&lt;short pause&gt;</code> أو <code>&lt;long pause&gt;</code>.</li>
+        <li>ضحكة أو تنهيدة؟ <code>&lt;laugh&gt;</code> و <code>&lt;sigh&gt;</code>.</li>
+        <li>جرّب أكتر من صوت على نفس السطر وبعدين اختار.</li>
+        <li>خلّي السرعة ×1 والنبرة 0 الأول، وبعدين ظبّطهم لو محتاج.</li>
+      </ul>
+    </section>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button class="tab on" data-tab="tts">
+    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 3v9m0 0a3.5 3.5 0 0 0 3.5-3.5M12 12a3.5 3.5 0 0 1-3.5-3.5M12 15v3m-4 3h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <span>تحويل نص</span>
+  </button>
+  <button class="tab" data-tab="asr">
+    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M4 12h2m2-5v10m4-13v16m4-13v10m4-7v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <span>تفريغ صوت</span>
+  </button>
+  <button class="tab" data-tab="settings">
+    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10l2.1 2.1M19.1 4.9l-2.1 2.1m-10 10l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <span>الإعدادات</span>
+  </button>
+  <button class="tab" data-tab="guide">
+    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5zM4 17h15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>دليل</span>
+  </button>
+</nav>
+
+<div id="sheetBackdrop" class="backdrop" hidden>
+  <div class="sheet" role="dialog" aria-label="اختار الصوت">
+    <div class="sheet-head">
+      <h3>اختار الصوت</h3>
+      <button id="sheetClose" class="icon-btn" type="button" aria-label="قفل">✕</button>
+    </div>
+    <input id="voiceSearch" class="search" type="search" placeholder="دوّر بالاسم…" />
+    <div id="voiceList" class="vlist"></div>
+    <p class="hint">"جرّب" بيولّد جملة قصيرة بالصوت ده عشان تسمعه قبل ما تختار.</p>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="core.js"></script>
+<script src="dsp.js"></script>
+<script src="vendor/lame.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

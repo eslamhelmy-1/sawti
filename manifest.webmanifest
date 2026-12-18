@@ -1,0 +1,18 @@
+{
+  "name": "إسلام حلمي — استوديو التعليق الصوتي",
+  "short_name": "إسلام حلمي",
+  "description": "استوديو صوتي عربي: حوّل النص لكلام بصوت تختاره، واضبط السرعة والنبرة، وفرّغ أي مقطع. بمفتاحك على جهازك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F2EA",
+  "theme_color": "#F6F2EA",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
