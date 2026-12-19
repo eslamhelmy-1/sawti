@@ -5,6 +5,14 @@
   var C = window.SawtiCore;
   var DSP = window.SawtiDSP;
   var LS_KEY = 'sawti.key.v2';
+  var LOCK_KEY = 'sawti.lock.v1';
+  /* Support card. Set enabled true with the InstaPay QR path and number when Eslam sends them. */
+  var SUPPORT = {
+    enabled: true,
+    number: 'eslam_helmy_20@instapay',
+    link: 'https://ipn.eg/S/eslam_helmy_20/instapay/8I5ryt',
+    qr: 'assets/instapay-qr.png'
+  };
   var LS_SET = 'sawti.settings.v2';
   var CHUNK_LIMIT = 1400;
   var MAX_AUDIO = 14 * 1024 * 1024;
@@ -24,7 +32,8 @@
     file: null,
     raw: null,           // { pcm: Float32Array, sr }
     recent: [],
-    busy: false
+    busy: false,
+    unlocked: false
   };
 
   function $(id) { return document.getElementById(id); }
@@ -146,6 +155,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
       t.classList.toggle('on', t.dataset.tab === name);
     });
+    if (name === 'settings') gateSettings();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -564,6 +574,148 @@
       .then(restore);
   }
 
+
+  /* ---------------- settings lock (local, not real security) ---------------- */
+  function hexOf(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
+  }
+  function sha256(str) {
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(hexOf);
+    }
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return Promise.resolve('fnv' + (h >>> 0).toString(16));
+  }
+  function getLock() {
+    try { return JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function setLockRecord(rec) {
+    try {
+      if (rec) localStorage.setItem(LOCK_KEY, JSON.stringify(rec));
+      else localStorage.removeItem(LOCK_KEY);
+    } catch (e) {}
+  }
+  function newSalt() {
+    var a = new Uint8Array(16);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
+    else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+    return hexOf(a.buffer);
+  }
+  function showLock(mode) {
+    $('settingsLock').hidden = false;
+    $('settingsBody').hidden = true;
+    $('lockSetup').hidden = mode !== 'setup';
+    $('lockEnter').hidden = mode !== 'enter';
+    $('lockMsg').textContent = '';
+    $('lockErr').textContent = '';
+    $('lockResetBox').hidden = true;
+    if (mode === 'setup') { $('lockCode').value = ''; $('lockCode2').value = ''; }
+    else { $('lockInput').value = ''; }
+  }
+  function showSettingsBody() {
+    $('settingsLock').hidden = true;
+    $('settingsBody').hidden = false;
+  }
+  function gateSettings() {
+    var rec = getLock();
+    if (!rec) showLock('setup');
+    else if (!state.unlocked) showLock('enter');
+    else showSettingsBody();
+  }
+  function saveLockCode() {
+    var a = $('lockCode').value.trim();
+    var b = $('lockCode2').value.trim();
+    if (!/^[0-9]{4,6}$/.test(a)) { $('lockMsg').textContent = 'الكود لازم يكون من ٤ لـ ٦ أرقام.'; return; }
+    if (a !== b) { $('lockMsg').textContent = 'الكودين مش زي بعض.'; return; }
+    var salt = newSalt();
+    sha256(salt + ':' + a).then(function (h) {
+      setLockRecord({ v: 1, salt: salt, hash: h });
+      state.unlocked = true;
+      showSettingsBody();
+      toast('الإعدادات اتقفلت بالكود');
+    });
+  }
+  function tryUnlock() {
+    var rec = getLock();
+    if (!rec) { showSettingsBody(); return; }
+    var code = $('lockInput').value.trim();
+    if (!code) { $('lockErr').textContent = 'اكتب الكود.'; return; }
+    sha256(rec.salt + ':' + code).then(function (h) {
+      if (h === rec.hash) { state.unlocked = true; showSettingsBody(); }
+      else { $('lockErr').textContent = 'الكود غلط. جرّب تاني.'; $('lockInput').value = ''; }
+    });
+  }
+  function showFirstRun() {
+    var el = $('firstRun');
+    if (!el) return;
+    $('frCode').value = '';
+    $('frCode2').value = '';
+    $('frMsg').textContent = '';
+    el.hidden = false;
+  }
+  function hideFirstRun() {
+    var el = $('firstRun');
+    if (el) el.hidden = true;
+  }
+  function saveFirstCode() {
+    var a = $('frCode').value.trim();
+    var b = $('frCode2').value.trim();
+    if (!/^[0-9]{4,6}$/.test(a)) { $('frMsg').textContent = 'الكود لازم يكون من ٤ لـ ٦ أرقام.'; return; }
+    if (a !== b) { $('frMsg').textContent = 'الكودين مش زي بعض.'; return; }
+    var salt = newSalt();
+    sha256(salt + ':' + a).then(function (h) {
+      setLockRecord({ v: 1, salt: salt, hash: h });
+      state.unlocked = true;
+      hideFirstRun();
+      showSettingsBody();
+      toast('التطبيق اتقفل بالكود');
+    });
+  }
+  function maybeFirstRun() {
+    if (!getLock()) { state.unlocked = false; showFirstRun(); }
+  }
+  function resetLock(wipeKey) {
+    setLockRecord(null);
+    state.unlocked = false;
+    if (wipeKey) {
+      state.key = '';
+      try { localStorage.removeItem(LS_KEY); } catch (e) {}
+      updateKeyUI();
+    }
+    showLock('setup');
+    showFirstRun();
+    toast(wipeKey ? 'الكود والمفتاح اتمسحوا. اختار كود جديد.' : 'الكود اتمسح والمفتاح زي ما هو. اختار كود جديد.');
+  }
+
+  /* ---------------- support ---------------- */
+  function openSupport() {
+    if (!SUPPORT.enabled) return;
+    $('supportSheet').hidden = false;
+  }
+  function closeSupport() {
+    $('supportSheet').hidden = true;
+  }
+  function renderSupport() {
+    var btn = $('supportBtn'), sheet = $('supportSheet');
+    if (!btn || !sheet) return;
+    if (!SUPPORT.enabled) { btn.hidden = true; sheet.hidden = true; return; }
+    btn.hidden = false;
+    var img = $('supportQr');
+    if (SUPPORT.qr) img.src = SUPPORT.qr; else img.hidden = true;
+    var link = $('supportLink');
+    if (SUPPORT.link) link.href = SUPPORT.link; else link.hidden = true;
+    $('supportNumber').textContent = SUPPORT.number || '';
+    $('copySupport').addEventListener('click', function () {
+      if (!SUPPORT.number) return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(SUPPORT.number).then(function () { toast('العنوان اتنسخ'); }, function () { toast('مش قادر أنسخ'); });
+      }
+    });
+  }
+
   /* ---------------- install ---------------- */
   var deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', function (e) {
@@ -643,6 +795,25 @@
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
       t.addEventListener('click', function () { setTab(t.dataset.tab); });
     });
+    $('lockSave').addEventListener('click', saveLockCode);
+    $('lockOpen').addEventListener('click', tryUnlock);
+    $('lockInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
+    $('lockForgot').addEventListener('click', function () { $('lockResetBox').hidden = !$('lockResetBox').hidden; });
+    $('resetKeep').addEventListener('click', function () { resetLock(false); });
+    $('resetWipe').addEventListener('click', function () { resetLock(true); });
+    $('lockNow').addEventListener('click', function () {
+      state.unlocked = false;
+      var rec = getLock();
+      showLock(rec ? 'enter' : 'setup');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    $('supportBtn').addEventListener('click', openSupport);
+    $('supportClose').addEventListener('click', closeSupport);
+    $('supportSheet').addEventListener('click', function (e) { if (e.target === $('supportSheet')) closeSupport(); });
+    $('frSave').addEventListener('click', saveFirstCode);
+    $('frCode2').addEventListener('keydown', function (e) { if (e.key === 'Enter') saveFirstCode(); });
+    renderSupport();
+    maybeFirstRun();
     Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function (b) {
       b.addEventListener('click', function () { setTab(b.dataset.goto); });
     });

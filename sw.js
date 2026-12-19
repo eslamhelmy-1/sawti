@@ -1,5 +1,5 @@
 /* إسلام حلمي — استوديو التعليق الصوتي. Offline shell; API traffic is never cached. */
-const CACHE = 'helmy-voice-v2';
+const CACHE = 'helmy-voice-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
   './icons/icon-512.png',
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png',
+  './assets/instapay-qr.png',
   './fonts/plex-400-arabic.woff2',
   './fonts/plex-400-latin.woff2',
   './fonts/plex-600-arabic.woff2',

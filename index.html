@@ -25,6 +25,9 @@
       <h1>إسلام حلمي</h1>
       <p class="sub">استوديو التعليق الصوتي بالعربي</p>
     </div>
+    <button id="supportBtn" class="icon-btn" type="button" aria-label="ادعم التطبيق" title="ادعم التطبيق">
+      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 20.1s-7.2-4.4-7.2-9.1a4.1 4.1 0 0 1 7.2-2.8 4.1 4.1 0 0 1 7.2 2.8c0 4.7-7.2 9.1-7.2 9.1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    </button>
     <button id="installBtn" class="ghost" hidden>تثبيت</button>
   </div>
 </header>
@@ -217,6 +220,39 @@
 
   <!-- ================= SETTINGS ================= -->
   <section id="view-settings" class="view">
+    <section id="settingsLock" class="panel lock" hidden>
+      <div id="lockSetup" hidden>
+        <div class="panel-head">
+          <span class="step">🔒</span>
+          <h2>اقفل الإعدادات بكود</h2>
+        </div>
+        <p class="hint lock-note">اختار كود من ٤ لـ ٦ أرقام. الكود نفسه مش بيتخزن — بنخزّن بصمته بس على تليفونك.</p>
+        <input id="lockCode" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="الكود الجديد" />
+        <input id="lockCode2" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="تأكيد الكود" />
+        <button id="lockSave" class="btn-soft strong full" type="button">حفظ الكود</button>
+        <p id="lockMsg" class="lock-msg"></p>
+        <p class="hint">ده قفل محلي على التليفون: بيمنع اللي شايل الموبايل من غير ما يعرف الكود، مش حماية حقيقية — اللي عنده التليفون ويقدر يمسح بيانات المتصفح يقدر يتخطاه.</p>
+      </div>
+
+      <div id="lockEnter" hidden>
+        <div class="panel-head">
+          <span class="step">🔒</span>
+          <h2>الإعدادات مقفولة</h2>
+        </div>
+        <p class="hint lock-note">اكتب الكود اللي اخترته عشان تشوف المفتاح والإعدادات.</p>
+        <input id="lockInput" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="الكود" />
+        <button id="lockOpen" class="btn-soft strong full" type="button">افتح</button>
+        <p id="lockErr" class="lock-msg"></p>
+        <button id="lockForgot" class="link mt" type="button">نسيت الكود؟</button>
+        <div id="lockResetBox" hidden>
+          <p class="hint">الريست بيمسح الكود. اختار إيه يحصل للمفتاح المحفوظ:</p>
+          <button id="resetKeep" class="btn-soft full" type="button">امسح الكود واسيب المفتاح</button>
+          <button id="resetWipe" class="btn-soft danger full" type="button">امسح الكود والمفتاح مع بعض</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="settingsBody">
     <section class="panel">
       <div class="panel-head">
         <span class="step">01</span>
@@ -271,7 +307,11 @@
       </div>
       <p class="muted small">إسلام حلمي — استوديو التعليق الصوتي · نسخة 1.0</p>
       <p class="muted small">بيعمل بموديلات Gemini من Google. مفيش سيرفر بيعدّي عليه صوتك أو مفتاحك.</p>
+      <div class="row gap mt">
+        <button id="lockNow" class="btn-soft full" type="button">اقفل الإعدادات دلوقتي</button>
+      </div>
     </section>
+    </div>
   </section>
 
   <!-- ================= GUIDE ================= -->
@@ -317,6 +357,9 @@
         <li>خلّي السرعة ×1 والنبرة 0 الأول، وبعدين ظبّطهم لو محتاج.</li>
       </ul>
     </section>
+
+
+  </section>
   </section>
 </main>
 
@@ -338,6 +381,36 @@
     <span>دليل</span>
   </button>
 </nav>
+
+<div id="supportSheet" class="backdrop" hidden>
+  <div class="sheet support-sheet" role="dialog" aria-label="ادعم التطبيق">
+    <div class="sheet-head">
+      <h3>ادعم التطبيق</h3>
+      <button id="supportClose" class="icon-btn" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <p class="hint">اختياري تمامًا. التطبيق شغال بالكامل من غير دعم.</p>
+    <img id="supportQr" class="qr" src="assets/instapay-qr.png" alt="كود إنستاباي للدعم" width="512" height="512" loading="lazy" />
+    <a id="supportLink" class="btn-soft strong full" href="https://ipn.eg/S/eslam_helmy_20/instapay/8I5ryt" target="_blank" rel="noopener">افتح لينك الدفع</a>
+    <div class="support-num mt">
+      <span id="supportNumber" dir="ltr">eslam_helmy_20@instapay</span>
+      <button id="copySupport" class="vtry" type="button">انسخ</button>
+    </div>
+  </div>
+</div>
+
+<div id="firstRun" class="backdrop firstrun" hidden>
+  <div class="sheet" role="dialog" aria-label="اقفل التطبيق بكود">
+    <div class="sheet-head">
+      <h3>اقفل التطبيق بكود</h3>
+    </div>
+    <p class="hint">قبل ما تبدأ: اختار كود من ٤ لـ ٦ أرقام. الكود بيقفل الإعدادات والمفتاح، والكود نفسه مش بيتخزن، بنخزّن بصمته بس على تليفونك.</p>
+    <input id="frCode" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="الكود الجديد" />
+    <input id="frCode2" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="تأكيد الكود" />
+    <button id="frSave" class="btn-soft strong full" type="button">حفظ الكود وابدأ</button>
+    <p id="frMsg" class="lock-msg"></p>
+    <p class="hint">ده قفل محلي على التليفون، مش تشفير. اللي عنده التليفون ويقدر يمسح بيانات المتصفح يقدر يتخطاه.</p>
+  </div>
+</div>
 
 <div id="sheetBackdrop" class="backdrop" hidden>
   <div class="sheet" role="dialog" aria-label="اختار الصوت">

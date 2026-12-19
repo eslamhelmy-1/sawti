@@ -298,6 +298,36 @@ audio{width:100%;margin:2px 0 2px}
   box-shadow:0 12px 30px rgba(27,26,23,.28);
 }
 
+
+/* ---------- settings lock ---------- */
+.pin{
+  width:100%;height:52px;border-radius:12px;border:1px solid var(--line);
+  background:var(--paper-2);padding:0 14px;font-size:19px;letter-spacing:.34em;
+  text-align:center;margin-bottom:8px;direction:ltr;outline:none;
+}
+.pin:focus{border-color:rgba(22,68,60,.4);box-shadow:0 0 0 3px rgba(22,68,60,.07)}
+.lock-msg{font-size:12.5px;color:var(--danger);margin:8px 0 0;min-height:17px}
+.lock-note{font-size:12.5px;margin-bottom:10px;color:var(--muted)}
+.lock .link{display:inline-block;margin-top:10px}
+
+/* ---------- support card ---------- */
+.qr-ph{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  height:150px;border:1px dashed #D9CFBB;border-radius:14px;background:var(--paper-2);
+  color:var(--muted);font-size:13px;
+}
+.qr-ph small{font-size:11px;opacity:.85}
+.qr{width:100%;max-width:224px;height:auto;aspect-ratio:1/1;object-fit:contain;display:block;margin:0 auto 12px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:9px;box-sizing:border-box}
+.support-sheet{max-height:90dvh}
+.support-sheet .qr{max-width:178px;margin-bottom:10px}
+.firstrun{align-items:center;justify-content:center;padding:16px}
+.firstrun .sheet{border:1px solid var(--line);border-radius:24px;max-height:92dvh;animation:rise .2s ease}
+.support-num{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--paper-2);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;font-weight:600;font-size:16px;
+}
+
 @media (min-width:700px){
   main{padding-bottom:40px}
   .tabbar{position:sticky;max-width:620px;margin:0 auto;border-radius:16px 16px 0 0;border:1px solid var(--line)}
