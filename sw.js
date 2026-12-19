@@ -1,5 +1,5 @@
 /* إسلام حلمي — استوديو التعليق الصوتي. Offline shell; API traffic is never cached. */
-const CACHE = 'helmy-voice-v5';
+const CACHE = 'helmy-voice-v6';
 const ASSETS = [
   './',
   './index.html',
