@@ -677,17 +677,15 @@
   function maybeFirstRun() {
     if (!getLock()) { state.unlocked = false; showFirstRun(); }
   }
-  function resetLock(wipeKey) {
+  function resetLock() {
     setLockRecord(null);
     state.unlocked = false;
-    if (wipeKey) {
-      state.key = '';
-      try { localStorage.removeItem(LS_KEY); } catch (e) {}
-      updateKeyUI();
-    }
+    state.key = '';
+    try { localStorage.removeItem(LS_KEY); } catch (e) {}
+    updateKeyUI();
     showLock('setup');
     showFirstRun();
-    toast(wipeKey ? 'الكود والمفتاح اتمسحوا. اختار كود جديد.' : 'الكود اتمسح والمفتاح زي ما هو. اختار كود جديد.');
+    toast('الكود والمفتاح اتمسحوا. اختار كود جديد.');
   }
 
   /* ---------------- support ---------------- */
@@ -799,8 +797,7 @@
     $('lockOpen').addEventListener('click', tryUnlock);
     $('lockInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
     $('lockForgot').addEventListener('click', function () { $('lockResetBox').hidden = !$('lockResetBox').hidden; });
-    $('resetKeep').addEventListener('click', function () { resetLock(false); });
-    $('resetWipe').addEventListener('click', function () { resetLock(true); });
+    $('resetWipe').addEventListener('click', function () { resetLock(); });
     $('lockNow').addEventListener('click', function () {
       state.unlocked = false;
       var rec = getLock();
